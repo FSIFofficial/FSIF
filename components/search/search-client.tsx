@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { Search as SearchIcon, ArrowRight } from 'lucide-react'
 import { searchDocs, type SearchType, type SearchDoc } from '@/lib/data/search'
 import { formatDate, cn } from '@/lib/utils'
+import { useTrackSearch } from '@/lib/track'
 
 const typeStyles: Record<SearchType, string> = {
   ニュース: 'bg-fsif-blue/10 text-fsif-blue',
@@ -21,6 +22,7 @@ export function SearchClient({ index }: { index: SearchDoc[] }) {
   const [query, setQuery] = useState(searchParams.get('q') ?? '')
   const results = useMemo(() => searchDocs(query, index), [query, index])
   const trimmed = query.trim()
+  useTrackSearch(query, results.length)
 
   return (
     <div>
