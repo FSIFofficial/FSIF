@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { CheckCircle2 } from 'lucide-react'
+import { trackEvent } from '@/lib/track'
 
 const inquiryTypes = [
   '参加・エントリー',
@@ -58,6 +59,11 @@ export function ContactForm() {
       // under no-cors — a resolved fetch is the only success signal available.
       await fetch(GOOGLE_FORM_ACTION, { method: 'POST', mode: 'no-cors', body: payload })
       setSubmitted(true)
+      trackEvent('contact_submit')
+      const type = values.get('type')
+      if (type === '参加・エントリー') trackEvent('join_entry_submit')
+      if (type === '企業・団体との連携') trackEvent('partner_inquiry_submit')
+      if (type === 'Ohsumi導入相談') trackEvent('ohsumi_inquiry_submit')
     } catch {
       setFailed(true)
     } finally {

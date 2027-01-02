@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Link2, Check, MessageCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { trackEvent } from '@/lib/track'
 
 function XIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -37,6 +38,7 @@ export function ArticleShare({ title, path }: { title: string; path: string }) {
   const url = typeof window !== 'undefined' ? `${window.location.origin}${path}` : path
   const enc = encodeURIComponent
   const shareTitle = enc(title)
+  const trackShare = (method: string) => trackEvent('share', { method, content_type: 'article', item_id: path })
 
   const x = {
     label: 'X',
@@ -61,6 +63,7 @@ export function ArticleShare({ title, path }: { title: string; path: string }) {
     try {
       await navigator.clipboard.writeText(url)
       setCopied(true)
+      trackShare('URLコピー')
       setTimeout(() => setCopied(false), 2000)
     } catch {
       /* clipboard unavailable */
@@ -73,6 +76,7 @@ export function ArticleShare({ title, path }: { title: string; path: string }) {
     try {
       await navigator.clipboard.writeText(url)
       setIgCopied(true)
+      trackShare('Instagram')
       setTimeout(() => setIgCopied(false), 2500)
     } catch {
       /* clipboard unavailable */
@@ -85,6 +89,7 @@ export function ArticleShare({ title, path }: { title: string; path: string }) {
       href={l.href}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => trackShare(l.label)}
       aria-label={`${l.label}でシェア（外部サイトへ移動します）`}
       className={cn(
         'flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors',
